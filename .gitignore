@@ -13,6 +13,37 @@ node_modules/
 # C extensions
 *.so
 
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# IDE
+.idea/
+.vscode/
+
+# Credentials
+.env
+.env.*
+!.env.example
+
+# Frontend
+node_modules/
+dist/
+.angular/
+
+# Satellite data and AI models
+data/raw/
+data/processed/
+ml/weights/
+*.tif
+*.tiff
+*.pt
+*.pth
+*.onnx
+
 # Distribution / packaging
 .Python
 build/
