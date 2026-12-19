@@ -28,6 +28,29 @@ If location permission is denied, use manual placement. If submission fails, ena
 
 A visitor has said the waste is gone. The report stays **Active** until a staff member checks that observation. There is no timer or automatic approval. This keeps one mistaken or misleading update from hiding a site that still needs attention.
 
+### Instructor cleanup approval
+
+Copy the block below into the private instructor description. Fill in the reviewer key there only. It grants staff access to the whole demo, so keep it out of this public README.
+
+```text
+CoastGuard cleanup approval test
+Reviewer key:
+
+1. Open https://tatweer-coastguard-demo.onrender.com/ and submit a sample report.
+   Save its report ID. In a private window, open the same report and select
+   Waste removed / no longer visible → Submit observation.
+2. Visit https://tatweer-coastguard-demo.onrender.com/staff and sign in
+   with the reviewer key above. No Render account is needed.
+3. Choose Pending cleanup and All statuses. Select Refresh if needed.
+   Open only your test report and check its ID and history.
+4. Select Approve cleanup → Mark cleaned up → Save review decision.
+   Sign out of the staff dashboard.
+5. Refresh the public map. The report should leave Active and appear
+   under Resolved with its original photo and history.
+```
+
+### Team setup and review
+
 1. **Team reviewer only.** In the [Render dashboard](https://dashboard.render.com/), open the CoastGuard web service → **Environment**. Privately copy the existing value of `TATWEER_WASTE_REVIEW_TOKEN`. Avoid editing it or redeploying, which can clear the demo database.
 2. Open [CoastGuard Staff](https://tatweer-coastguard-demo.onrender.com/staff), paste the token and select **Sign in**. Set **Show** to **Pending cleanup** and **Evidence** to **All statuses**. Select **Refresh** if needed.
 3. Match the report ID and read the history. If the waste was removed, select **Approve cleanup**, check that **Mark cleaned up** is selected, optionally add a note or after-photo, then select **Save review decision**. Sign out.
