@@ -1,0 +1,106 @@
+﻿<div class="waste-gallery" aria-label="Report photos">
+  <img class="waste-photo" [src]="activePhoto()" [alt]="'Report photo ' + (photoIndex() + 1)">
+  @if (report().photoUrls.length > 1) {
+    <div class="waste-location-actions" aria-label="Choose a report photo">
+      @for (photo of report().photoUrls; track photo; let index = $index) {
+        <button type="button" [attr.aria-pressed]="index === photoIndex()" (click)="photoIndex.set(index)">Photo {{ index + 1 }}</button>
+      }
+    </div>
+  }
+</div>
+<p class="waste-description">{{ report().description }}</p>
+<dl class="waste-details">
+  <div><dt>Evidence</dt><dd>{{ report().evidenceStatus }}</dd></div>
+  <div><dt>Cleanup</dt><dd>{{ report().cleanupStatus }}</dd></div>
+  <div><dt>Reported at</dt><dd>{{ report().observedAt | date:'medium':'UTC' }} UTC</dd></div>
+  <div><dt>Location</dt><dd>{{ report().latitude | number:'1.4-4' }}°, {{ report().longitude | number:'1.4-4' }}°</dd></div>
+  <div><dt>Report ID</dt><dd class="waste-id">{{ report().id }}</dd></div>
+  @if (report().duplicateOf; as target) {
+    <div><dt>Duplicate of</dt><dd><button type="button" (click)="related.emit(target)">Open linked report</button></dd></div>
+  }
+  @if (token()) {
+    <div><dt>Corrected category</dt><dd>{{ report().category || 'Unassigned' }}</dd></div>
+    <div><dt>Model reuse permission</dt><dd>{{ report().modelConsent ? 'Granted' : 'Unavailable' }}</dd></div>
+  }
+</dl>
+@if (report().cleanupPending) {
+  <p class="waste-pending" role="status">Cleanup reported — awaiting review</p>
+}
+<div class="waste-location-actions">
+  <a [href]="'?report=' + report().id">Report link</a>
+  <a [href]="'/api/waste/reports/' + report().id + '/summary'" download>Download report summary</a>
+  @if (report().canManageConsent && report().modelConsent) {
+    <button type="button" (click)="withdraw()" [disabled]="busy()">Withdraw photo reuse permission</button>
+  }
+</div>
+<div class="waste-location-actions waste-followup-actions">
+  @if (token()) {
+    @if (report().cleanupPending) {
+      <button type="button" class="waste-primary" (click)="approveCleanup()" [disabled]="busy()">Approve cleanup</button>
+    }
+    <button type="button" class="waste-primary" (click)="start('review')" [disabled]="busy()">Review report</button>
+  } @else {
+    <button type="button" (click)="start('visible')" [disabled]="busy()">Add follow-up observation</button>
+    @if (report().cleanupStatus !== 'Cleaned up') {
+      <button type="button" (click)="start('removed')" [disabled]="busy() || report().cleanupReportedByVisitor">Waste removed / no longer visible</button>
+    }
+  }
+</div>
+@if (mode(); as formMode) {
+  <form (submit)="submit($event)">
+    <fieldset [disabled]="busy()">
+      <legend>{{ formMode === 'review' ? 'Reviewer decision' : formMode === 'visible' ? 'Waste still visible' : 'Waste removed / no longer visible' }}</legend>
+      @if (formMode === 'review') {
+        <label for="waste-review-action">Action</label>
+        <select id="waste-review-action" (change)="updateKind($any($event.target).value)" required>
+          <option value="" [selected]="!kind()">Choose an action</option>
+          @for (action of actions; track action.value) {
+            <option [value]="action.value" [selected]="action.value === kind()">{{ action.label }}</option>
+          }
+        </select>
+        @if (kind() === 'duplicate') {
+          <label for="waste-duplicate">Duplicate target report ID</label>
+          <input id="waste-duplicate" type="text" maxlength="32" [value]="target()" (input)="target.set($any($event.target).value); edited()" required>
+        }
+        @if (kind() === 'category') {
+          <label for="waste-category">Corrected category</label>
+          <input id="waste-category" type="text" maxlength="80" [value]="category()" (input)="category.set($any($event.target).value); edited()">
+        }
+      }
+      <label for="waste-observation-note">{{ kind() === 'dismiss' || kind() === 'duplicate' ? 'Reason' : 'Note (optional)' }}</label>
+      <textarea id="waste-observation-note" rows="2" maxlength="280" [value]="note()"
+        [required]="kind() === 'dismiss' || kind() === 'duplicate'"
+        (input)="note.set($any($event.target).value); edited()"></textarea>
+      @if (formMode !== 'review' || kind() === 'clean') {
+        <label for="waste-evidence-photo">{{ formMode === 'visible' ? 'Evidence photo (optional)' : 'After photo (optional)' }}</label>
+        <input id="waste-evidence-photo" type="file" accept="image/jpeg,image/png,image/webp" (change)="choose($any($event.target).files[0])">
+      }
+      @if (photoError()) {
+        <p class="waste-message" role="alert">{{ photoError() }}</p>
+      }
+      <div class="waste-location-actions">
+        <button type="submit" class="waste-primary">{{ formMode === 'review' ? 'Save review decision' : 'Submit observation' }}</button>
+        <button type="button" (click)="mode.set(null); edited()">Cancel</button>
+      </div>
+    </fieldset>
+  </form>
+}
+@if (error()) { <p class="waste-message" role="alert">{{ error() }}</p> }
+@if (message()) { <p class="waste-saved" role="status">{{ message() }}</p> }
+
+<h3>Report history</h3>
+<ol class="waste-history">
+  <li><strong>Original report</strong> <time [attr.datetime]="report().observedAt">{{ report().observedAt | date:'medium':'UTC' }} UTC</time></li>
+  @for (event of report().history; track event.id) {
+    <li>
+      <strong>{{ event.label }}</strong>
+      @if (event.undone) { <span> · Undone</span> }
+      <time [attr.datetime]="event.date">{{ event.date | date:'medium':'UTC' }} UTC</time>
+      @if (event.source) { <div>{{ event.source }}</div> }
+      @if (event.note) { <p>{{ event.note }}</p> }
+      @if (event.photoUrl; as photo) {
+        <a [href]="photo" target="_blank" rel="noopener"><img class="waste-evidence-photo" [src]="photo" [alt]="'Photo for ' + event.label"></a>
+      }
+    </li>
+  }
+</ol>

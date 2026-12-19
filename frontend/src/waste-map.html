@@ -1,0 +1,48 @@
+﻿<div class="map" [class.placing]="placing()" #viewport tabindex="0" role="region" aria-label="Interactive shoreline map"
+  (keydown)="key($event)" (pointerdown)="start($event)" (pointermove)="move($event)"
+  (pointerup)="end($event)" (pointercancel)="cancel()" (lostpointercapture)="cancel()">
+  @for (tile of tiles(); track tile.key) {
+    <img class="tile" [src]="'https://tile.openstreetmap.org/' + tile.key + '.png'" alt="" draggable="false"
+      [class.failed]="tileFailures().has(tile.key)" (error)="tileFailed(tile.key)" (load)="tileLoaded(tile.key)"
+      [style.left.px]="tile.left" [style.top.px]="tile.top" [style.width.px]="tile.size + 0.25" [style.height.px]="tile.size + 0.25">
+  }
+  <div class="controls" aria-label="Map controls">
+    <button type="button" aria-label="Zoom in" (click)="changeZoom(1)" [disabled]="zoom() === 8">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button type="button" aria-label="Zoom out" (click)="changeZoom(-1)" [disabled]="zoom() === -2">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+    </button>
+    <button type="button" aria-label="Reset to Al Dhafra" (click)="reset()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/><circle cx="12" cy="12" r="2"/></svg>
+    </button>
+  </div>
+  @if (mapUnavailable()) {
+    <div class="grid" aria-hidden="true">
+      @for (line of grid().meridians; track line.value) {
+        <span class="meridian" [style.left.px]="line.at">{{ line.value }}°</span>
+      }
+      @for (line of grid().parallels; track line.value) {
+        <span class="parallel" [style.top.px]="line.at">{{ line.value }}°</span>
+      }
+    </div>
+    <p class="unavailable" role="status">Street map unavailable. Report pins and coordinates still work.</p>
+  }
+  @if (placing()) {
+    <span class="crosshair" aria-hidden="true"></span>
+    <button type="button" class="use-center" (click)="placeAtCenter()">Place pin at map center</button>
+  }
+  @for (marker of plotted(); track marker.id) {
+    <button type="button" class="marker" [style.left.px]="marker.left" [style.top.px]="marker.top"
+      [class.selected]="marker.id === selected()" [disabled]="placing()"
+      [attr.aria-label]="'Open report: ' + marker.description" (click)="open.emit(marker.id)">
+      <svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 29C9 24 1 17 1 12a11 11 0 0 1 22 0c0 5-8 12-11 17Z"/><circle cx="12" cy="12" r="3.5"/></svg>
+    </button>
+  }
+  @if (draft(); as point) {
+    <span class="draft" [style.left.px]="point.left" [style.top.px]="point.top" aria-hidden="true">
+      <svg viewBox="0 0 24 30"><path d="M12 29C9 24 1 17 1 12a11 11 0 0 1 22 0c0 5-8 12-11 17Z"/><circle cx="12" cy="12" r="3.5"/></svg>
+    </span>
+  }
+  <a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+</div>

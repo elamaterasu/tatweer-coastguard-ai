@@ -1,0 +1,141 @@
+﻿<header class="waste-header">
+  <div class="waste-brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 19c6-8 9 4 15-3 4-5 7-5 11-2M3 25c6-8 9 4 15-3 4-5 7-5 11-2M19 11a5 5 0 0 0-10 0"/></svg>
+    <span>CoastGuard</span>
+    <button class="waste-help-button" type="button" aria-label="Help" aria-haspopup="dialog"
+      (click)="guide.showModal()">?</button>
+  </div>
+  <button type="button" class="waste-primary" (click)="startReport()" [disabled]="sending()">Report waste</button>
+</header>
+
+<dialog #guide class="waste-guide" aria-labelledby="waste-guide-title">
+  <h2 id="waste-guide-title">Using the shoreline map</h2>
+  <ul>
+    <li><strong>Explore the map.</strong> Drag to pan, use the zoom buttons, and select a pin to open its report.</li>
+    <li><strong>Report waste.</strong> Choose Report waste, place a pin or use your location, then add a short description and photos.</li>
+    <li><strong>Add an observation.</strong> Open a report to add a follow-up or select Waste removed / no longer visible. You can attach an after-photo.</li>
+    <li><strong>Check progress.</strong> Active shows reports that still need attention, including cleanup reports awaiting review. When a reviewer approves cleanup, the pin moves to Resolved.</li>
+  </ul>
+  <form method="dialog"><button class="waste-primary" type="submit" autofocus>Close guide</button></form>
+</dialog>
+
+<main class="waste-main">
+  <div class="waste-layout">
+    <section class="waste-map-section" aria-label="Shoreline map" #mapSection>
+      @if (region(); as bounds) {
+        <tatweer-waste-map [region]="bounds" [markers]="visibleReports()" [placing]="placing()" [pin]="filing() ? pin() : null"
+          [selected]="selected()?.id ?? null" (pick)="setPin($event)" (open)="open($event)"/>
+      } @else if (regionError()) {
+        <div class="waste-map-state">
+          <p role="alert">{{ regionError() }}</p>
+          <button type="button" (click)="loadRegion()">Retry map</button>
+        </div>
+      } @else {
+        <div class="waste-map-state" role="status">Loading shoreline map…</div>
+      }
+      @if (placing()) {
+        <p class="waste-map-note" aria-live="polite">{{ locationMessage() }}</p>
+      }
+    </section>
+
+    <section class="waste-panel" aria-label="Report information" tabindex="-1" #panel>
+      @if (filing()) {
+        <div class="waste-panel-heading">
+          <h2>Report waste</h2>
+          <button type="button" (click)="cancelReport()" [disabled]="sending()">Close</button>
+        </div>
+        <form (submit)="submit($event)">
+          <fieldset [disabled]="sending()">
+            <legend>Location</legend>
+            <div class="waste-location-actions">
+              <button type="button" (click)="useLocation()" [disabled]="locating()">Use my location</button>
+              <button type="button" (click)="chooseOnMap()">Place pin on map</button>
+            </div>
+            @if (pin(); as position) {
+              <p class="waste-coordinates" role="status">
+                {{ position.latitude | number:'1.4-4' }}°, {{ position.longitude | number:'1.4-4' }}°
+              </p>
+            } @else if (!placing()) {
+              <p aria-live="polite">{{ locationMessage() || 'Choose where you saw the waste.' }}</p>
+            }
+          </fieldset>
+
+          <label for="waste-photo">Photos</label>
+          <input id="waste-photo" type="file" accept="image/jpeg,image/png,image/webp" multiple [disabled]="sending()"
+            (change)="choose($any($event.target))" aria-describedby="waste-photo-note" [attr.aria-invalid]="!!photoError()">
+          <p id="waste-photo-note" class="waste-help">Add up to four JPEG, PNG or WebP photos, 10 MB each and 20 MB total.</p>
+          @if (files().length) {
+            <ul class="waste-draft-photos" aria-label="Selected photos">
+              @for (photo of files(); track photo.preview) {
+                <li>
+                  <img [src]="photo.preview" [alt]="photo.file.name">
+                  <button type="button" [disabled]="sending()" (click)="removePhoto(photo)" [attr.aria-label]="'Remove ' + photo.file.name">Remove</button>
+                </li>
+              }
+            </ul>
+          }
+          @if (photoError()) { <p class="waste-message" role="alert">{{ photoError() }}</p> }
+
+          <label for="waste-description">Short description</label>
+          <textarea id="waste-description" rows="3" maxlength="280" placeholder="What did you see?"
+            [value]="description()" (input)="setDescription($any($event.target).value)" [disabled]="sending()"></textarea>
+          <label class="waste-consent">
+            <input type="checkbox" [checked]="modelConsent()" (change)="setConsent($any($event.target).checked)" [disabled]="sending()">
+            Allow reuse of these photos for model improvement (optional)
+          </label>
+          @if (submitError()) { <p class="waste-message" role="alert">{{ submitError() }}</p> }
+          <button type="submit" class="waste-primary waste-submit" [disabled]="sending()">
+            {{ sending() ? 'Submitting…' : 'Submit report' }}
+          </button>
+        </form>
+      } @else if (selected(); as report) {
+        <div class="waste-panel-heading">
+          <h2>Report details</h2>
+          <button type="button" (click)="closeDetails()">Close</button>
+        </div>
+        @if (submitted()) {
+          <p class="waste-saved" role="status">Report submitted.</p>
+        }
+        @if (detail(); as data) {
+          <tatweer-waste-detail [report]="data" (changed)="updated($event)" (related)="openShared($event)"/>
+        } @else if (detailError()) {
+          <p class="waste-message" role="alert">{{ detailError() }}</p>
+          <button type="button" (click)="loadDetail(report.id)">Retry report details</button>
+        } @else {
+          <p role="status">Loading report details…</p>
+        }
+      } @else if (detailError()) {
+        <p class="waste-message" role="alert">{{ detailError() }}</p>
+      }
+
+      @if (!filing()) {
+        <div class="waste-panel-heading waste-results-heading">
+          <h2>Shoreline reports</h2>
+          <button type="button" (click)="load(true)" [disabled]="loading()">Refresh</button>
+        </div>
+        <div class="waste-location-actions" aria-label="Report filters">
+          <button type="button" [attr.aria-pressed]="view() === 'active'" (click)="setView('active')">Active</button>
+          <button type="button" [attr.aria-pressed]="view() === 'resolved'" (click)="setView('resolved')">Resolved</button>
+        </div>
+        @if (loading()) {
+          <p role="status">Loading reports…</p>
+        } @else if (listError()) {
+          <p class="waste-message" role="alert">{{ listError() }}</p>
+        } @else if (!visibleReports().length) {
+          <p class="waste-help">{{ view() === 'active' ? 'No active reports match this view.' : 'No reports match this view.' }}</p>
+        }
+        @if (visibleReports().length) {
+          <ul class="waste-reports" aria-label="Shoreline reports">
+            @for (report of visibleReports(); track report.id) {
+              <li><button type="button" (click)="open(report.id)" [attr.aria-current]="selected()?.id === report.id ? 'true' : null">
+                <span>{{ report.description }}</span>
+                <small>{{ report.evidenceStatus }} · {{ report.observedAt | date:'mediumDate':'UTC' }}</small>
+                @if (report.cleanupPending) { <small>Cleanup reported — awaiting review</small> }
+              </button></li>
+            }
+          </ul>
+        }
+      }
+    </section>
+  </div>
+</main>

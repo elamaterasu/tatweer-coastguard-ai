@@ -1,201 +1,50 @@
+# CoastGuard · Al Dhafra shoreline
 
-# Tatweer Coastguard AI
+**[See one report go from a phone to a verified cleanup →](demo/README.md)**
 
-AI-powered satellite monitoring system for detecting suspected marine pollution and visualizing affected areas.
+A beach visitor finds plastic in the sand. A volunteer returns later. How can they tell whether the same litter is still there, who has seen it, or whether someone already removed it?
 
-## 1. Project Structure
+CoastGuard gives residents, visitors, volunteers and municipal cleanup coordinators a shared map of reported waste. Each pin keeps its own photo evidence, follow-up observations and review history.
 
-| Directory | Responsibility |
-|---|---|
-| `satellite/` | Satellite data acquisition and preprocessing |
-| `ml/` | AI model training and inference |
-| `backend/` | Backend API and system integration |
-| `frontend/` | Web application and visualization |
-| `data/` | Sample data |
-| `tests/` | Unit and integration tests |
-| `docs/` | Technical documentation |
+![A second browser confirms a sample report while cleanup remains open](demo/active.png)
 
-## 2. Branch Structure
+## How it works
 
-```mermaid
-gitGraph
-    commit id: "Initial setup"
-    branch feature/satellite-api
-    commit id: "Satellite development"
-    checkout main
-    branch feature/ml-model
-    commit id: "AI development"
-    checkout main
-    branch feature/backend
-    commit id: "Backend development"
-    checkout main
-    branch feature/frontend
-    commit id: "Frontend development"
-    checkout main
-    merge feature/satellite-api
-    merge feature/ml-model
-    merge feature/backend
-    merge feature/frontend
-```
+1. **Report.** Place a pin or use browser location, attach up to four photos and describe the waste. The server validates the submission, strips photo metadata and returns a report ID.
+2. **Check.** A second browser can add an observation. Corroboration and cleanup are separate. A corroborated report can still need attention.
+3. **Resolve.** Visitors can flag removal. The pin stays active until an authorized reviewer approves cleanup. The resolved view keeps the evidence and staff can reopen the case.
 
-- `main` — stable, integrated version of the project.
-- `feature/satellite-api` — satellite data acquisition.
-- `feature/ml-model` — machine learning and detection.
-- `feature/backend` — backend and integration.
-- `feature/frontend` — user interface.
+The Angular interface talks to a Python HTTP service backed by SQLite. Browser cookies distinguish profiles for this prototype. They cannot establish that two different people visited the site. Empty areas mean no observations were recorded. This version relies on human review. Automated waste detection is future work.
 
-Do not push directly to `main`. All changes must be submitted through pull requests.
+## What we tested
 
-## 3. Initial Setup
+Nine automated backend tests passed. In a separate automated Edge run, a phone-sized browser submitted a photo and a desktop session found the same report. We verified corroboration, repeated removal requests, staff approval and the move from Active to Resolved after refresh. Earlier testing also covered two photos and persistence across a service restart. We have no independent participant results to report yet.
 
-### Prerequisites
+## Run locally
 
-- Git
-- Python 3.12 (recommended)
-- PyCharm or VS Code
-- Node.js and npm (frontend developers)
+Tested with Python 3.15 and Node.js 26. Use a terminal with Git, Python, npm and Node installed. Internet access is needed for dependencies and street map tiles.
 
-### Clone the repository
-
-Copy the HTTPS URL from the GitHub repository.
-
-```bash
-git clone <repository-url>
+```sh
+git clone --single-branch --branch submission/coastguard https://github.com/elamaterasu/tatweer-coastguard-ai.git
 cd tatweer-coastguard-ai
-```
-
-### Switch to your assigned branch
-
-```bash
-git fetch origin
-git switch feature/backend
-```
-
-Replace `feature/backend` with your assigned branch.
-
-### Create a Python virtual environment
-
-```bash
 python -m venv .venv
 ```
 
-Activate the environment:
+Activate the environment with `.venv\Scripts\Activate.ps1` in Windows PowerShell or `source .venv/bin/activate` in Bash.
 
-**Windows (PowerShell):**
-
-```powershell
-.\.venv\Scripts\Activate.ps1
+```sh
+python -m pip install -r requirements-waste.txt
+npm --prefix frontend ci
+npm --prefix frontend run build:waste
+python -m unittest discover -s tests -p test_waste_reports.py
 ```
 
-**Linux / macOS:**
+Set a temporary reviewer token in the same terminal. In PowerShell use `$env:TATWEER_WASTE_REVIEW_TOKEN = [guid]::NewGuid().ToString('N')` and display it privately with `$env:TATWEER_WASTE_REVIEW_TOKEN`. In Bash use `export TATWEER_WASTE_REVIEW_TOKEN="$(python -c 'import secrets; print(secrets.token_hex(24))')"` and `echo "$TATWEER_WASTE_REVIEW_TOKEN"`.
 
-```bash
-source .venv/bin/activate
+```sh
+python -m backend.waste_server --host 127.0.0.1 --port 8771 --database data/processed/waste/demo.sqlite3
 ```
 
-In PyCharm, select the `.venv` Python executable as the project interpreter.
+Open [the map](http://127.0.0.1:8771/) and submit a sample report. Open a private window for the second visitor. Refresh the map, open the pin, add a follow-up and report removal. Use [staff sign-in](http://127.0.0.1:8771/staff) with your token. Choose **Pending cleanup**, select the report, **Approve cleanup**, then **Save review decision**. Refresh the public map and check **Resolved**. Keep the service on loopback for this local demo.
 
-### Install dependencies
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-Each developer must create their own local virtual environment.
-
-## 4. Dependency Management
-
-Install new Python libraries using:
-
-```bash
-python -m pip install package-name
-```
-
-Add newly required libraries and their versions to `requirements.txt`.
-
-Review dependency changes before committing them. Do not overwrite the shared requirements file with unrelated local packages.
-
-After pulling changes, update your environment:
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-Frontend dependencies are managed separately through `package.json` and `package-lock.json`.
-
-## 5. Daily Development Workflow
-
-### Before starting work
-
-Ensure your working directory is clean, then:
-
-```bash
-git switch feature/backend
-git pull
-git fetch origin
-git merge origin/main
-```
-
-Replace the branch name with your assigned branch.
-
-### After making changes
-
-```bash
-git status
-git add <changed-files>
-git commit -m "feat: describe your changes"
-git push
-```
-
-Commit regularly and use descriptive commit messages.
-
-### Submit changes
-
-1. Open the repository on GitHub.
-2. Create a pull request.
-3. Set `main` as the base branch.
-4. Select your feature branch as the compare branch.
-5. Describe and test your changes.
-6. Request a review from another team member.
-
-Merge only after approval and successful testing.
-
-For subsequent tasks, create new feature branches from the latest `main`.
-
-## 6. Commit Message Convention
-
-| Prefix | Purpose |
-|---|---|
-| `feat:` | New functionality |
-| `fix:` | Bug fix |
-| `docs:` | Documentation |
-| `refactor:` | Code restructuring |
-| `test:` | Testing |
-| `chore:` | Configuration or maintenance |
-
-Example:
-
-```bash
-git commit -m "feat: implement satellite image retrieval"
-```
-
-## 7. Team Rules
-
-- Work on your assigned branch and component.
-- Keep your branch synchronized with `main`.
-- Test your code before submitting a pull request.
-- Discuss shared interface changes with the team.
-- Never commit API keys, passwords or `.env` files.
-- Never commit virtual environments or large datasets.
-- Track tasks and bugs using GitHub Issues.
-- Communicate blockers and progress regularly.
-
-## 8. Environment Variables
-
-If environment variables are required, copy `.env.example` to `.env` and configure your local credentials.
-
-Only `.env.example` should be committed to GitHub.
-
-## 9. Team
-
-Developed for the Tatweer Hackathon.
+[Sample image and map credits](demo/README.md#credits)

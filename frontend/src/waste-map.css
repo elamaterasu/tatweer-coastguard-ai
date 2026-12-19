@@ -1,0 +1,48 @@
+﻿:host { display: block; min-width: 0; }
+.map {
+  cursor: grab; isolation: isolate; height: clamp(24rem, 67vh, 52rem);
+  background: #d7e8e9; overflow: hidden; position: relative; touch-action: none;
+  user-select: none; border: 1px solid #c7d7d1; border-radius: 12px;
+}
+.map:active { cursor: grabbing; }
+.map.placing { cursor: crosshair; }
+.tile { position: absolute; pointer-events: none; }
+.tile.failed { visibility: hidden; }
+.grid { position: absolute; inset: 0; pointer-events: none; font-size: .75rem; color: #355952; }
+.grid span { position: absolute; border-color: #afccca; border-style: solid; border-width: 0; }
+.grid .meridian { inset-block: 0; padding: 2px 3px; border-left-width: 1px; }
+.grid .parallel { inset-inline: 0; padding-inline: 3px; border-top-width: 1px; text-align: right; }
+.controls { position: absolute; z-index: 4; left: .65rem; top: .65rem; display: grid; overflow: hidden;
+  border-radius: 8px; border: 1px solid #b5c7bf; }
+.controls button, .use-center {
+  border: 0; background: #fffdf6; color: #1b473f; font: inherit; font-weight: 650;
+}
+.controls button { display: grid; width: 44px; height: 44px; place-items: center; }
+.controls button + button { border-top: 1px solid #d5e0d9; }
+.controls button:focus-visible { outline-offset: -3px; }
+.controls button:hover, .use-center:hover { background: #ebf4ec; }
+.controls svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.controls button:disabled { opacity: .48; }
+.attribution { position: absolute; right: 0; bottom: 0; z-index: 4;
+  padding: .18rem .4rem; background: #fffdf6; color: #264139; font-size: .75rem; }
+.marker, .draft { position: absolute; transform: translate(-50%, -100%); z-index: 2; }
+.marker { background: transparent; padding: 3px 8px 0; border: 0; width: 44px; height: 44px; }
+.marker:disabled { pointer-events: none; }
+.marker svg { position: absolute; bottom: 0; left: 50%; width: 27px; height: 34px; transform: translateX(-50%); overflow: visible; }
+.draft svg { width: 100%; height: 100%; overflow: visible; }
+.marker path { fill: #245c4f; stroke: white; stroke-width: 1.5; }
+.marker circle, .draft circle { fill: #fffdf6; }
+.marker:hover, .marker.selected { z-index: 3; }
+.marker.selected path { fill: #12443a; stroke-width: 2.6; }
+.draft { width: 27px; height: 34px; pointer-events: none; z-index: 3; }
+.draft path { fill: #9c4a2d; stroke: #fffdf6; stroke-width: 1.6; }
+.use-center { position: absolute; left: 50%; bottom: 1.75rem; transform: translateX(-50%); z-index: 4;
+  padding: .65rem .8rem; min-height: 44px; border-radius: 6px; white-space: nowrap; border: 1px solid #b5c7bf; }
+.crosshair { position: absolute; inset: 50% auto auto 50%; width: 20px; height: 20px;
+  transform: translate(-50%, -50%); border: 2px solid #1e473d; border-radius: 50%; pointer-events: none; }
+.unavailable { position: absolute; z-index: 1; bottom: .1rem; left: .6rem; max-width: 60%; padding: .25rem .4rem;
+  background: #fffdf6; color: #264139; font-size: .8rem; }
+.placing .unavailable { bottom: 4.5rem; }
+@media (max-width: 690px) {
+  .map { height: clamp(19rem, 48vh, 31rem); }
+}

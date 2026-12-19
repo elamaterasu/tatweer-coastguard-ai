@@ -1,0 +1,74 @@
+<header class="waste-header">
+  <span class="waste-brand">CoastGuard Staff</span>
+  @if (token()) {
+    <button type="button" (click)="signOut()" [disabled]="busy()">Sign out</button>
+  }
+</header>
+
+<main class="waste-main waste-staff">
+  @if (token()) {
+    <h1>Review queue</h1>
+    <div class="waste-staff-layout">
+      <section class="waste-panel" aria-label="Reports for review">
+        <div class="waste-review-filters">
+          <label for="waste-staff-filter">Show</label>
+          <select id="waste-staff-filter" [value]="filter()" (change)="filter.set($any($event.target).value)">
+            <option value="pending">Pending cleanup</option>
+            <option value="active">Active</option>
+            <option value="resolved">Resolved</option>
+            <option value="archived">Archived</option>
+            <option value="all">All reports</option>
+          </select>
+          <label for="waste-staff-evidence">Evidence</label>
+          <select id="waste-staff-evidence" [value]="evidence()" (change)="evidence.set($any($event.target).value)">
+            <option value="">All statuses</option>
+            <option>Reported</option>
+            <option>Corroborated</option>
+            <option>Verified</option>
+            <option>Dismissed</option>
+            <option>Duplicate</option>
+          </select>
+          <button type="button" [disabled]="busy()" (click)="refresh()">Refresh</button>
+          <button type="button" [disabled]="busy()" (click)="exportEligible()">Export eligible photos</button>
+        </div>
+        @if (error()) { <p class="waste-message" role="alert">{{ error() }}</p> }
+        @if (!visibleReports().length) {
+          <p class="waste-help">{{ filter() === 'pending' ? 'No cleanup reports awaiting review.' : 'No reports match this view.' }}</p>
+        }
+        <ul class="waste-reports" aria-label="Reports for review">
+          @for (report of visibleReports(); track report.id) {
+            <li><button type="button" [attr.aria-current]="selectedId() === report.id ? 'true' : null" (click)="openReport(report.id)">
+              <span>{{ report.description }}</span>
+              <small>{{ report.cleanupPending ? 'Cleanup reported — awaiting review' : report.cleanupStatus }} · {{ report.evidenceStatus }}</small>
+            </button></li>
+          }
+        </ul>
+      </section>
+      <section class="waste-panel" aria-label="Review details">
+        @if (selectedId()) {
+          <div class="waste-panel-heading">
+            <h2>Review details</h2>
+            <button type="button" (click)="closeReport()">Close</button>
+          </div>
+          @if (detail(); as report) {
+            <tatweer-waste-detail [report]="report" [token]="token()" (changed)="updated($event)" (related)="openReport($event)"/>
+          } @else if (detailError()) {
+            <p class="waste-message" role="alert">{{ detailError() }}</p>
+          } @else {
+            <p role="status">Loading report details…</p>
+          }
+        }
+      </section>
+    </div>
+  } @else {
+    <section class="waste-panel waste-staff-login">
+      <h1>Staff sign-in</h1>
+      <form (submit)="signIn($event, credential)">
+        <label for="waste-review-token">Reviewer token</label>
+        <input id="waste-review-token" #credential type="password" autocomplete="off" required [disabled]="busy()">
+        @if (error()) { <p class="waste-message" role="alert">{{ error() }}</p> }
+        <button class="waste-primary waste-submit" type="submit" [disabled]="busy()">Sign in</button>
+      </form>
+    </section>
+  }
+</main>
