@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "cli": {
+    "analytics": false,
+    "cache": {
+      "enabled": false
+    }
+  },
+  "projects": {
+    "waste": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/waste-main.ts",
+            "index": {
+              "input": "src/waste-index.html",
+              "output": "index.html"
+            },
+            "outputPath": "dist/waste",
+            "tsConfig": "tsconfig.waste.json"
+          }
+        }
+      }
+    }
+  }
+}

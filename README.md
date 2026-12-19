@@ -1,201 +1,45 @@
+# CoastGuard · Al Dhafra shoreline
 
-# Tatweer Coastguard AI
+**[Open the live demo](https://tatweer-coastguard-demo.onrender.com/)** · **[See one report go from a phone to a verified cleanup →](demo/README.md)**
 
-AI-powered satellite monitoring system for detecting suspected marine pollution and visualizing affected areas.
+A beach visitor finds plastic in the sand. A volunteer returns later. How can they tell whether the same litter is still there, who has seen it, or whether someone already removed it?
 
-## 1. Project Structure
+CoastGuard gives residents, visitors, volunteers and municipal cleanup coordinators a shared map of reported waste. Each pin keeps its own photo evidence, follow-up observations and review history.
 
-| Directory | Responsibility |
-|---|---|
-| `satellite/` | Satellite data acquisition and preprocessing |
-| `ml/` | AI model training and inference |
-| `backend/` | Backend API and system integration |
-| `frontend/` | Web application and visualization |
-| `data/` | Sample data |
-| `tests/` | Unit and integration tests |
-| `docs/` | Technical documentation |
+![A second browser confirms a sample report while cleanup remains open](demo/active.png)
 
-## 2. Branch Structure
+## Instructor test
 
-```mermaid
-gitGraph
-    commit id: "Initial setup"
-    branch feature/satellite-api
-    commit id: "Satellite development"
-    checkout main
-    branch feature/ml-model
-    commit id: "AI development"
-    checkout main
-    branch feature/backend
-    commit id: "Backend development"
-    checkout main
-    branch feature/frontend
-    commit id: "Frontend development"
-    checkout main
-    merge feature/satellite-api
-    merge feature/ml-model
-    merge feature/backend
-    merge feature/frontend
-```
+Open [the public map](https://tatweer-coastguard-demo.onrender.com/). No installation or account is required. If the service is asleep, allow about a minute for the first page to open. An empty map is a valid starting state. [View the illustrated walkthrough](demo/README.md) if the service is waking up.
 
-- `main` — stable, integrated version of the project.
-- `feature/satellite-api` — satellite data acquisition.
-- `feature/ml-model` — machine learning and detection.
-- `feature/backend` — backend and integration.
-- `feature/frontend` — user interface.
+**This is a public sandbox.** Use a fictional pin and the [sample litter photo](demo/sample.jpg) (open it and choose **Download raw file**). Avoid personal information and real incidents. [Image credit and licence](demo/README.md#credits). Reports can disappear after inactivity or a restart.
 
-Do not push directly to `main`. All changes must be submitted through pull requests.
+| Step | What to do | What you should see |
+| --- | --- | --- |
+| 1. Submit | In a normal browser window, select **Report waste** → **Place pin on map**. Tap the shoreline, attach the sample, enter a unique description like “Demo 482 · plastic on sand” and select **Submit report**. Leave photo reuse unchecked. | **Report submitted**, the photo and a report ID. Save the ID or copy **Report link**. |
+| 2. Find it | Open the same site in a private window or on a second device. Select **Active** → **Refresh** and open your pin or list item. | The description, ID and photo match. A second tab in the same profile shares the first visitor’s identity. |
+| 3. Confirm | In the private window select **Add follow-up observation**, add a note and choose **Submit observation**. | Evidence changes to **Corroborated**. Cleanup remains **Open**. |
+| 4. Request cleanup review | Select **Waste removed / no longer visible** → **Submit observation**. Refresh the original window and reopen the report. | **Cleanup reported — awaiting review**. The report stays active. Continue below if you have a reviewer key. |
 
-## 3. Initial Setup
+### Instructor cleanup approval
 
-### Prerequisites
+**Cleanup reported — awaiting review** means a visitor has flagged removal. The pin stays active until a reviewer checks the evidence. This prevents a single mistaken update from hiding a site that still needs attention.
 
-- Git
-- Python 3.12 (recommended)
-- PyCharm or VS Code
-- Node.js and npm (frontend developers)
+1. Open [CoastGuard Staff](https://tatweer-coastguard-demo.onrender.com/staff) and sign in with the reviewer key supplied privately in the submission. Without a key, you can [view the approval walkthrough](demo/README.md#4--staff-approve-cleanup).
+2. Select **Pending cleanup** and **All statuses**, then **Refresh**. Match the report ID from step 1 above. Only review your own test report.
+3. Check the history, select **Approve cleanup**, confirm **Mark cleaned up** is selected and click **Save review decision**. Sign out.
+4. Refresh the [public map](https://tatweer-coastguard-demo.onrender.com/). Your pin should leave **Active** and appear under **Resolved** with the original photo and history.
 
-### Clone the repository
+## How it works
 
-Copy the HTTPS URL from the GitHub repository.
+The Angular interface uses a Python service backed by SQLite. The server validates uploads and removes embedded photo metadata. Browser cookies distinguish profiles for corroboration, so a second profile does not prove a different person visited the site. An empty area means no observations are recorded there.
 
-```bash
-git clone <repository-url>
-cd tatweer-coastguard-ai
-```
+## What we tested
 
-### Switch to your assigned branch
+In a live team test, we submitted a report on a laptop and flagged its removal from an iPhone. The report stayed active pending review. Automated browser tests also covered staff approval, duplicate removal requests and the move to **Resolved**. All ten backend tests passed. Independent usability testing is still pending.
 
-```bash
-git fetch origin
-git switch feature/backend
-```
+## Planned AI photo verification
 
-Replace `feature/backend` with your assigned branch.
+We originally planned a computer vision model to help reviewers check whether uploaded photos show shoreline waste. Time constraints prevented us from implementing and testing it for the hackathon. **The current demo uses human review.** Reports can be submitted without an AI check.
 
-### Create a Python virtual environment
-
-```bash
-python -m venv .venv
-```
-
-Activate the environment:
-
-**Windows (PowerShell):**
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-**Linux / macOS:**
-
-```bash
-source .venv/bin/activate
-```
-
-In PyCharm, select the `.venv` Python executable as the project interpreter.
-
-### Install dependencies
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-Each developer must create their own local virtual environment.
-
-## 4. Dependency Management
-
-Install new Python libraries using:
-
-```bash
-python -m pip install package-name
-```
-
-Add newly required libraries and their versions to `requirements.txt`.
-
-Review dependency changes before committing them. Do not overwrite the shared requirements file with unrelated local packages.
-
-After pulling changes, update your environment:
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-Frontend dependencies are managed separately through `package.json` and `package-lock.json`.
-
-## 5. Daily Development Workflow
-
-### Before starting work
-
-Ensure your working directory is clean, then:
-
-```bash
-git switch feature/backend
-git pull
-git fetch origin
-git merge origin/main
-```
-
-Replace the branch name with your assigned branch.
-
-### After making changes
-
-```bash
-git status
-git add <changed-files>
-git commit -m "feat: describe your changes"
-git push
-```
-
-Commit regularly and use descriptive commit messages.
-
-### Submit changes
-
-1. Open the repository on GitHub.
-2. Create a pull request.
-3. Set `main` as the base branch.
-4. Select your feature branch as the compare branch.
-5. Describe and test your changes.
-6. Request a review from another team member.
-
-Merge only after approval and successful testing.
-
-For subsequent tasks, create new feature branches from the latest `main`.
-
-## 6. Commit Message Convention
-
-| Prefix | Purpose |
-|---|---|
-| `feat:` | New functionality |
-| `fix:` | Bug fix |
-| `docs:` | Documentation |
-| `refactor:` | Code restructuring |
-| `test:` | Testing |
-| `chore:` | Configuration or maintenance |
-
-Example:
-
-```bash
-git commit -m "feat: implement satellite image retrieval"
-```
-
-## 7. Team Rules
-
-- Work on your assigned branch and component.
-- Keep your branch synchronized with `main`.
-- Test your code before submitting a pull request.
-- Discuss shared interface changes with the team.
-- Never commit API keys, passwords or `.env` files.
-- Never commit virtual environments or large datasets.
-- Track tasks and bugs using GitHub Issues.
-- Communicate blockers and progress regularly.
-
-## 8. Environment Variables
-
-If environment variables are required, copy `.env.example` to `.env` and configure your local credentials.
-
-Only `.env.example` should be committed to GitHub.
-
-## 9. Team
-
-Developed for the Tatweer Hackathon.
+In a future release, we plan to train and evaluate the model on local shoreline photos. It would flag images that appear unrelated to the report or are too uncertain to assess, helping reviewers spot potentially misleading submissions. A photo alone cannot establish when or where it was taken, prove a report is genuine, or confirm that a site has been cleaned. Reviewers would consider the model’s suggestion alongside follow-up observations and retain the final decision.

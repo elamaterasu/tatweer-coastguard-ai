@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: tatweer-coastguard-demo
+    runtime: docker
+    branch: submission/coastguard
+    plan: free
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/waste/region
+    envVars:
+      - key: TATWEER_WASTE_REVIEW_TOKEN
+        generateValue: true

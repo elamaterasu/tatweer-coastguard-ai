@@ -1,0 +1,8 @@
+*
+!requirements-waste.txt
+!backend/
+backend/__pycache__/
+!frontend/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
