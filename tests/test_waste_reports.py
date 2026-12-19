@@ -12,7 +12,7 @@ import sqlite3
 from tempfile import TemporaryDirectory
 from threading import Thread
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from uuid import uuid4
 from zipfile import ZipFile
 
@@ -64,6 +64,24 @@ def submission():
 
 
 class WasteServerTest(unittest.TestCase):
+    @patch.dict("os.environ", RENDER="true", RENDER_EXTERNAL_HOSTNAME="demo.onrender.com")
+    def test_render_https_requires_matching_host_and_staff_token(self):
+        handler = object.__new__(Handler)
+        handler.connection = None
+        handler.client_address = ("10.0.0.1", 1234)
+        handler.review_token = "test-only"
+        handler.headers = {"Host": "demo.onrender.com", "X-Forwarded-Proto": "https"}
+        self.assertTrue(handler.secure_connection())
+        self.assertFalse(handler.reviewer())
+        handler.headers["Authorization"] = "Bearer test-only"
+        self.assertTrue(handler.reviewer())
+        with patch.dict("os.environ", RENDER="false"):
+            self.assertFalse(handler.reviewer())
+        handler.headers["Host"] = "other.example"
+        self.assertFalse(handler.reviewer())
+        handler.headers = {"Host": "demo.onrender.com", "Authorization": "Bearer test-only"}
+        self.assertFalse(handler.reviewer())
+
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)

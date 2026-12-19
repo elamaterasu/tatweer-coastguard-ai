@@ -60,8 +60,17 @@ class Handler(BaseHTTPRequestHandler):
             return sha256(cookie.value.encode()).hexdigest()
         return None
 
+    def secure_connection(self):
+        # Render terminates TLS before forwarding to the container.
+        host = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")
+        return isinstance(self.connection, ssl.SSLSocket) or (
+            os.environ.get("RENDER") == "true" and bool(host)
+            and self.headers.get("Host", "").lower() == host.lower()
+            and self.headers.get("X-Forwarded-Proto", "").lower() == "https"
+        )
+
     def staff_connection(self):
-        return self.client_address[0] == "127.0.0.1" or isinstance(self.connection, ssl.SSLSocket)
+        return self.client_address[0] == "127.0.0.1" or self.secure_connection()
 
     def reviewer(self):
         authorization = self.headers.get("Authorization", "")
@@ -85,7 +94,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/waste/visitor":
                 headers = ()
                 if self.visitor() is None:
-                    secure = "; Secure" if isinstance(self.connection, ssl.SSLSocket) else ""
+                    secure = "; Secure" if self.secure_connection() else ""
                     headers = (("Set-Cookie", f"{VISITOR_COOKIE}={uuid4().hex}; Path=/api/waste; "
                                f"Max-Age=31536000; HttpOnly; SameSite=Strict{secure}"),)
                 self.send(b"{}", "application/json", headers=headers)

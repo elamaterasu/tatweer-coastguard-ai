@@ -45,6 +45,7 @@
           <button type="button" (click)="cancelReport()" [disabled]="sending()">Close</button>
         </div>
         <form (submit)="submit($event)">
+          <p class="waste-message">Public demo. Use a sample photo and a fictional location. Reports are visible to everyone and may be cleared.</p>
           <fieldset [disabled]="sending()">
             <legend>Location</legend>
             <div class="waste-location-actions">
