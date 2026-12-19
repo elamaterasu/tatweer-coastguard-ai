@@ -32,7 +32,7 @@ After refresh, the pin leaves **Active**. Under **Resolved**, the same report ID
 
 ![Resolved report with original evidence](closed.png)
 
-[Run the prototype and repeat the test](../README.md#run-locally)
+[Try the live demo with the instructor test](../README.md#instructor-test)
 
 ## Credits
 
