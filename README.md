@@ -1,6 +1,6 @@
 # CoastGuard · Al Dhafra shoreline
 
-**[See one report go from a phone to a verified cleanup →](demo/README.md)**
+**[Open the live demo](https://tatweer-coastguard-demo.onrender.com/)** · **[See one report go from a phone to a verified cleanup →](demo/README.md)**
 
 A beach visitor finds plastic in the sand. A volunteer returns later. How can they tell whether the same litter is still there, who has seen it, or whether someone already removed it?
 
@@ -10,7 +10,7 @@ CoastGuard gives residents, visitors, volunteers and municipal cleanup coordinat
 
 ## Instructor test · 3 minutes
 
-Open the public **onrender.com** address supplied by the team. No installation or Render account is needed to test an existing deployment. If the service is asleep, allow about a minute for the first page to open. An empty map is a valid starting state. [View the illustrated walkthrough](demo/README.md) if the service is waking up.
+Open [the public map](https://tatweer-coastguard-demo.onrender.com/). No installation or Render account is needed to test an existing deployment. If the service is asleep, allow about a minute for the first page to open. An empty map is a valid starting state. [View the illustrated walkthrough](demo/README.md) if the service is waking up.
 
 **This is a public sandbox.** Use a fictional pin and the [sample litter photo](demo/sample.jpg) (open it and choose **Download raw file**). Avoid personal information and real incidents. [Image credit and licence](demo/README.md#credits). Reports can disappear after inactivity or a restart.
 
@@ -24,6 +24,23 @@ Open the public **onrender.com** address supplied by the team. No installation o
 
 If location permission is denied, use manual placement. If submission fails, enable first-party cookies and reload. If the service has restarted, submit a fresh sample. [See the staff steps in screenshots](demo/README.md#4--staff-approve-cleanup).
 
+## What “Cleanup reported — awaiting review” means
+
+A visitor has said the waste is gone. The report stays **Active** until a staff member checks that observation. There is no timer or automatic approval. This keeps one mistaken or misleading update from hiding a site that still needs attention.
+
+1. **Team reviewer only.** In the [Render dashboard](https://dashboard.render.com/), open the CoastGuard web service → **Environment**. Privately copy the existing value of `TATWEER_WASTE_REVIEW_TOKEN`. Avoid editing it or redeploying, which can clear the demo database.
+2. Open [CoastGuard Staff](https://tatweer-coastguard-demo.onrender.com/staff), paste the token and select **Sign in**. Set **Show** to **Pending cleanup** and **Evidence** to **All statuses**. Select **Refresh** if needed.
+3. Match the report ID and read the history. If the waste was removed, select **Approve cleanup**, check that **Mark cleaned up** is selected, optionally add a note or after-photo, then select **Save review decision**. Sign out.
+4. Refresh the [public map](https://tatweer-coastguard-demo.onrender.com/). The pin leaves **Active** and appears under **Resolved**. Its original photos and history remain available for the life of the demo database.
+
+If the original report was false, use **Review report → Dismiss report**, enter the reason and save the decision. A visitor seeing no waste later does not establish that the original report was false. If the evidence is unclear, leave the case open for follow-up.
+
+## Planned AI photo verification
+
+We originally planned a computer vision model to help reviewers check whether uploaded photos show shoreline waste. Time constraints prevented us from implementing and testing it for the hackathon. **The current demo uses human review.** Reports can be submitted without an AI check.
+
+In a future release, we plan to train and evaluate the model on local shoreline photos. It would flag images that appear unrelated to the report or are too uncertain to assess, helping reviewers spot potentially misleading submissions. A photo alone cannot establish when or where it was taken, prove a report is genuine, or confirm that a site has been cleaned. Reviewers would consider the model’s suggestion alongside follow-up observations and retain the final decision.
+
 ## Hackathon submission guide
 
 Use the following text in the corresponding form fields. Fill in the team’s actual contact details separately.
@@ -35,10 +52,10 @@ Use the following text in the corresponding form fields. Fill in the team’s ac
 | Who it helps | Al Dhafra residents and beach visitors, volunteer cleanup groups and municipal teams coordinating shoreline work. |
 | What we built | A shared map where people can report waste with photos, add independent observations and follow a report through staff-reviewed cleanup. |
 | How it works | Angular displays reports from a Python service backed by SQLite. Visitors place a pin, upload photos and describe the waste. Another browser can corroborate it. A reviewer checks removal evidence before the report moves to Resolved. |
-| How we tested | We ran automated tests and exercised the workflow in separate Edge browser sessions, including a phone-sized viewport. We checked photo submission, corroboration, repeated removal requests and staff approval. We have no independent participant results yet. |
+| How we tested | In a team test of the live app, we submitted a report on a laptop and reported removal from an iPhone. The server kept the report open for staff review. Separate automated browser tests covered corroboration, repeated removal requests and staff approval. Independent participant testing is still pending. |
 | Repository | [Submission branch](https://github.com/elamaterasu/tatweer-coastguard-ai/tree/submission/coastguard) |
-| Working MVP | [Public screenshot walkthrough](https://github.com/elamaterasu/tatweer-coastguard-ai/blob/submission/coastguard/demo/README.md). Add the public HTTPS service URL after checking it in a signed-out browser. |
-| Limitations and next steps | The free demo has temporary storage. We plan to test with local volunteers, add durable hosting and evaluate photo recognition. The current workflow uses human review. |
+| Working MVP | [Live public app](https://tatweer-coastguard-demo.onrender.com/) · [Screenshot walkthrough](https://github.com/elamaterasu/tatweer-coastguard-ai/blob/submission/coastguard/demo/README.md) |
+| Limitations and next steps | Time constraints left AI photo verification for a future release. We plan to flag potentially misleading photos for human review, test with local volunteers and add durable storage. |
 
 **For the real-user testing field**, invite someone to complete steps 1–4 without coaching. Ask “At what point did you think the report was closed?” Record the device, steps completed, any obstacle and one suggestion. If they only viewed screenshots, describe this as walkthrough feedback. Replace the testing text only with observations you collected.
 
